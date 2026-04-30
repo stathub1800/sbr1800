@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE2026 Lampung — Dashboard Rekap Usaha</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --orange-primary: #FF6B35;
+  --orange-light: #FF8C61;
+  --orange-lighter: #FFB399;
+  --orange-pale: #FFF4F0;
+  --white: #FFFFFF;
+  --off-white: #FAFAFA;
+  --gray-50: #F8F9FA;
+  --gray-100: #F1F3F5;
+  --gray-200: #E9ECEF;
+  --gray-300: #DEE2E6;
+  --gray-400: #CED4DA;
+  --gray-500: #ADB5BD;
+  --gray-600: #6C757D;
+  --gray-700: #495057;
+  --gray-800: #343A40;
+  --gray-900: #212529;
+  --accent-gold: #F4A261;
+  --accent-coral: #E76F51;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
+
+html { 
+  scroll-behavior: smooth; 
+}
+
+body {
+  background: linear-gradient(135deg, var(--off-white) 0%, var(--white) 100%);
+  color: var(--gray-900);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    radial-gradient(circle at 20% 20%, rgba(255,107,53,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(244,162,97,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Layout */
+.wrapper { 
+  position: relative; 
+  z-index: 1; 
+  max-width: 1280px; 
+  margin: 0 auto; 
+  padding: 0 32px 100px; 
+}
+
+/* Header */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 32px;
+  padding: 64px 0 56px;
+  border-bottom: 2px solid var(--gray-200);
+  margin-bottom: 56px;
+  background: var(--white);
+  position: relative;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 120px;
+  height: 2px;
+  background: var(--orange-primary);
+}
+
+.header-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--orange-primary);
+  margin-bottom: 16px;
+  display: inline-block;
+  padding: 6px 16px;
+  background: var(--orange-pale);
+  border-radius: 20px;
+}
+
+.header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--gray-900);
+  letter-spacing: -0.5px;
+}
+
+.header h1 em { 
+  font-style: italic; 
+  color: var(--orange-primary);
+  font-weight: 400;
+}
+
+.header-meta {
+  font-size: 14px;
+  color: var(--gray-600);
+  text-align: right;
+  line-height: 1.8;
+}
+
+.header-meta strong { 
+  color: var(--gray-900); 
+  display: block; 
+  font-size: 16px; 
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* Stat strip */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.stat-cell {
+  background: var(--white);
+  padding: 32px 28px;
+  border-radius: 16px;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.stat-cell:hover { 
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--orange-lighter);
+}
+
+.stat-cell .dot {
+  width: 10px; 
+  height: 10px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+}
+
+.stat-cell .num {
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--gray-900);
+  letter-spacing: -1px;
+}
+
+.stat-cell .lbl { 
+  font-size: 13px; 
+  color: var(--gray-600);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.stat-cell .pct {
+  position: absolute;
+  top: 32px; 
+  right: 28px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-700);
+  background: var(--gray-100);
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+/* Section heading */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--gray-200);
+  position: relative;
+}
+
+.sec-head::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 80px;
+  height: 2px;
+  background: var(--orange-primary);
+}
+
+.sec-head h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gray-900);
+  letter-spacing: -0.5px;
+}
+
+.sec-tag {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  font-weight: 600;
+  padding: 4px 12px;
+  background: var(--gray-100);
+  border-radius: 12px;
+}
+
+/* Cards */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  background: var(--gray-100);
+  border-radius: 12px;
+  padding: 6px;
+  width: fit-content;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--gray-600);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+.tab-btn:hover {
+  color: var(--gray-900);
+  background: rgba(255,107,53,0.08);
+}
+
+.tab-btn.active {
+  background: var(--orange-primary);
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(255,107,53,0.25);
+}
+
+.tab-panel { 
+  display: none; 
+}
+
+.tab-panel.active { 
+  display: block; 
+}
+
+/* Chart wrapper */
+.chart-wrap { 
+  position: relative; 
+  width: 100%; 
+}
+
+/* Data table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gray-600);
+  padding: 16px 20px;
+  text-align: right;
+  border-bottom: 2px solid var(--gray-200);
+  background: var(--gray-50);
+}
+
+.data-table th:first-child { 
+  text-align: left; 
+}
+
+.data-table td {
+  padding: 16px 20px;
+  text-align: right;
+  border-bottom: 1px solid var(--gray-200);
+  color: var(--gray-800);
+  font-weight: 500;
+}
+
+.data-table td:first-child { 
+  text-align: left; 
+  color: var(--gray-700);
+  font-weight: 600;
+}
+
+.data-table tr:hover td { 
+  background: var(--orange-pale);
+}
+
+.data-table tr.total-row td {
+  font-weight: 700;
+  color: var(--gray-900);
+  border-top: 2px solid var(--orange-primary);
+  border-bottom: 2px solid var(--orange-primary);
+  background: var(--orange-pale);
+  font-size: 15px;
+}
+
+.data-table tr.total-row td:first-child { 
+  color: var(--gray-900); 
+}
+
+.pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.pill-ub { 
+  background: rgba(255,107,53,0.15); 
+  color: var(--orange-primary);
+  border: 1px solid rgba(255,107,53,0.3);
+}
+
+.pill-um { 
+  background: rgba(244,162,97,0.15); 
+  color: var(--accent-gold);
+  border: 1px solid rgba(244,162,97,0.3);
+}
+
+.pill-umk { 
+  background: rgba(231,111,81,0.15); 
+  color: var(--accent-coral);
+  border: 1px solid rgba(231,111,81,0.3);
+}
+
+/* Dual chart section */
+.dual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.3px;
+}
+
+.card-title .badge {
+  width: 10px; 
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.card-num {
+  font-family: var(--font-display);
+  font-size: 38px;
+  color: var(--gray-900);
+  margin-bottom: 24px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+/* Bar horizontal custom */
+.hbar-list { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 16px; 
+}
+
+.hbar-row { }
+
+.hbar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.hbar-track {
+  height: 8px;
+  background: var(--gray-100);
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hbar-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stat-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  
+  .dual-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .header-meta {
+    text-align: left;
+  }
+  
+  .wrapper {
+    padding: 0 16px 60px;
+  }
+  
+  .stat-cell {
+    padding: 24px 20px;
+  }
+  
+  .card {
+    padding: 24px 20px;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-400);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--orange-primary);
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="header-label">Sensus Ekonomi 2026</div>
+    <h1>Rekapitulasi <em>Usaha/Perusahaan</em><br>Provinsi Lampung</h1>
+  </div>
+  <div class="header-meta">
+    <strong>Periode Pendataan</strong>
+    Maret — Mei 2026
+  </div>
+</div>
+
+<!-- Stat strip -->
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="dot" style="background:#FF6B35;"></div>
+    <div class="num">1.529</div>
+    <div class="lbl">Usaha Besar (UB)</div>
+    <div class="pct">4,7%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="dot" style="background:#F4A261;"></div>
+    <div class="num">8.191</div>
+    <div class="lbl">Usaha Menengah (UM)</div>
+    <div class="pct">25,3%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="dot" style="background:#E76F51;"></div>
+    <div class="num">22.639</div>
+    <div class="lbl">Usaha Mikro Kecil (UMK)</div>
+    <div class="pct">70,0%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="dot" style="background:#FF6B35;"></div>
+    <div class="num">32.359</div>
+    <div class="lbl">Total Usaha/Perusahaan</div>
+    <div class="pct">100%</div>
+  </div>
+</div>
+
+<!-- Section: Distribusi per Kabupaten/Kota -->
+<div class="sec-head">
+  <h2>Distribusi per Kabupaten/Kota</h2>
+  <span class="sec-tag">15 Wilayah</span>
+</div>
+
+<div class="card" style="margin-bottom:56px;">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('kab','tabel',this)">Tabel</button>
+    <button class="tab-btn" onclick="switchTab('kab','stacked',this)">Stacked Bar</button>
+    <button class="tab-btn" onclick="switchTab('kab','grouped',this)">Grouped Bar</button>
+    <button class="tab-btn" onclick="switchTab('kab','hbar',this)">Horizontal Bar</button>
+  </div>
+
+  <!-- Panel: Tabel -->
+  <div id="kab-tabel" class="tab-panel active">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Kabupaten/Kota</th>
+          <th>UB</th>
+          <th>UM</th>
+          <th>UMK</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="tabelBody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td>Total Provinsi</td>
+          <td>1.529</td>
+          <td>8.191</td>
+          <td>22.639</td>
+          <td>32.359</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Panel: Stacked Bar -->
+  <div id="kab-stacked" class="tab-panel">
+    <div class="chart-wrap" style="height:400px;">
+      <canvas id="chartStacked"></canvas>
+    </div>
+  </div>
+
+  <!-- Panel: Grouped Bar -->
+  <div id="kab-grouped" class="tab-panel">
+    <div class="chart-wrap" style="height:400px;">
+      <canvas id="chartGrouped"></canvas>
+    </div>
+  </div>
+
+  <!-- Panel: Horizontal Bar -->
+  <div id="kab-hbar" class="tab-panel">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+      <div>
+        <div style="font-weight:600; color:var(--gray-900); margin-bottom:20px; font-size:15px;">
+          Usaha Besar (UB) per Kabupaten/Kota
+        </div>
+        <div class="hbar-list" id="ubKabBars"></div>
+      </div>
+      <div>
+        <div style="font-weight:600; color:var(--gray-900); margin-bottom:20px; font-size:15px;">
+          Usaha Menengah (UM) per Kabupaten/Kota
+        </div>
+        <div class="hbar-list" id="umKabBars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section: Klasifikasi Lapangan Usaha -->
+<div class="sec-head">
+  <h2>Klasifikasi Lapangan Usaha</h2>
+  <span class="sec-tag">KBLI 2020</span>
+</div>
+
+<!-- Dual pie charts -->
+<div class="dual-grid">
+  <div class="card">
+    <div class="card-title">
+      <span class="badge" style="background:#FF6B35;"></span>
+      Usaha Besar
+    </div>
+    <div class="card-num">1.529</div>
+    <div class="chart-wrap" style="height:320px;">
+      <canvas id="chartUBkbli"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <span class="badge" style="background:#F4A261;"></span>
+      Usaha Menengah
+    </div>
+    <div class="card-num">8.191</div>
+    <div class="chart-wrap" style="height:320px;">
+      <canvas id="chartUMkbli"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Dual bar charts -->
+<div class="dual-grid" style="margin-bottom:56px;">
+  <div class="card">
+    <div style="font-weight:600; color:var(--gray-900); margin-bottom:20px; font-size:15px;">
+      Top 10 KBLI — Usaha Besar
+    </div>
+    <div class="chart-wrap" style="height:360px;">
+      <canvas id="chartUBkbliBar"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:600; color:var(--gray-900); margin-bottom:20px; font-size:15px;">
+      Top 10 KBLI — Usaha Menengah
+    </div>
+    <div class="chart-wrap" style="height:360px;">
+      <canvas id="chartUMkbliBar"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Section: Industri Pengolahan -->
+<div class="sec-head">
+  <h2>Industri Pengolahan</h2>
+  <span class="sec-tag">KBLI C</span>
+</div>
+
+<div class="dual-grid" style="margin-bottom:56px;">
+  <div class="card">
+    <div style="font-weight:600; color:var(--gray-900); margin-bottom:20px; font-size:15px;">
+      Jenis Industri Pengolahan (UB & UM)
+    </div>
+    <div class="chart-wrap" style="height:480px;">
+      <canvas id="chartIndustri"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:grid; grid-template-rows:1fr 1fr; gap:24px; height:100%;">
+      <div>
+        <div style="font-weight:600; color:var(--gray-900); margin-bottom:16px; font-size:14px;">
+          UB Industri per Kabupaten/Kota
+        </div>
+        <div class="hbar-list" id="ubIndKabBars"></div>
+      </div>
+      <div>
+        <div style="font-weight:600; color:var(--gray-900); margin-bottom:16px; font-size:14px;">
+          UM Industri per Kabupaten/Kota
+        </div>
+        <div class="hbar-list" id="umIndKabBars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ══════════════════════════
+   DATA
+══════════════════════════ */
+const kabData = [
+  { nama: 'Bandar Lampung', ub: 682, um: 4384, umk: 10438, total: 15504 },
+  { nama: 'Lampung Selatan', ub: 331, um: 1189, umk: 3251, total: 4771 },
+  { nama: 'Lampung Tengah', ub: 198, um: 892, umk: 2897, total: 3987 },
+  { nama: 'Lampung Timur', ub: 66, um: 416, umk: 1528, total: 2010 },
+  { nama: 'Lampung Utara', ub: 32, um: 212, umk: 1021, total: 1265 },
+  { nama: 'Metro', ub: 48, um: 257, umk: 903, total: 1208 },
+  { nama: 'Tulang Bawang', ub: 43, um: 188, umk: 772, total: 1003 },
+  { nama: 'Way Kanan', ub: 17, um: 141, umk: 516, total: 674 },
+  { nama: 'Tanggamus', ub: 26, um: 143, umk: 482, total: 651 },
+  { nama: 'Pringsewu', ub: 15, um: 118, umk: 314, total: 447 },
+  { nama: 'Pesawaran', ub: 24, um: 87, umk: 247, total: 358 },
+  { nama: 'TB Barat', ub: 19, um: 76, umk: 138, total: 233 },
+  { nama: 'Pesisir Barat', ub: 11, um: 40, umk: 77, total: 128 },
+  { nama: 'Lampung Barat', ub: 9, um: 26, umk: 35, total: 70 },
+  { nama: 'Mesuji', ub: 8, um: 22, umk: 20, total: 50 }
+];
+
+const kbliUB = [
+  { n:'64 · Perbankan & Keuangan', v:557 },
+  { n:'47 · Perdagangan Eceran', v:138 },
+  { n:'46 · Perdagangan Besar', v:114 },
+  { n:'10 · Industri Makanan', v:98 },
+  { n:'01 · Pertanian', v:44 },
+  { n:'56 · Restoran & Katering', v:43 },
+  { n:'45 · Kendaraan Bermotor', v:40 },
+  { n:'68 · Real Estat', v:39 },
+  { n:'52 · Pergudangan', v:38 },
+  { n:'49 · Angkutan Darat', v:37 },
+].sort((a,b) => b.v - a.v);
+
+const kbliUM = [
+  { n:'47 · Perdagangan Eceran', v:1402 },
+  { n:'46 · Perdagangan Besar', v:909 },
+  { n:'64 · Perbankan & Keuangan', v:338 },
+  { n:'45 · Kendaraan Bermotor', v:258 },
+  { n:'10 · Industri Makanan', v:224 },
+  { n:'56 · Restoran & Katering', v:203 },
+  { n:'52 · Pergudangan', v:197 },
+  { n:'68 · Real Estat', v:177 },
+  { n:'01 · Pertanian', v:168 },
+  { n:'49 · Angkutan Darat', v:157 },
+].sort((a,b) => b.v - a.v);
+
+const industri = [
+  { n:'10 · Industri Makanan', ub:98, um:224 },
+  { n:'22 · Karet & Plastik', ub:9, um:10 },
+  { n:'23 · Barang Galian', ub:7, um:22 },
+  { n:'20 · Industri Kimia', ub:4, um:28 },
+  { n:'11 · Industri Minuman', ub:6, um:13 },
+  { n:'19 · Batu Bara & Minyak', ub:3, um:3 },
+  { n:'32 · Pengolahan Lainnya', ub:3, um:13 },
+  { n:'25 · Barang dari Logam', ub:2, um:24 },
+  { n:'31 · Furnitur', ub:2, um:16 },
+  { n:'18 · Percetakan', ub:2, um:14 },
+  { n:'16 · Kayu & Produk Kayu', ub:2, um:5 },
+  { n:'28 · Mesin & Perlengkapan', ub:2, um:1 },
+  { n:'14 · Pakaian Jadi', ub:0, um:14 },
+  { n:'13 · Tekstil', ub:0, um:5 },
+  { n:'17 · Kertas', ub:0, um:2 },
+  { n:'12 · Tembakau', ub:1, um:2 },
+  { n:'30 · Alat Angkut', ub:1, um:1 },
+  { n:'33 · Reparasi Mesin', ub:0, um:4 },
+  { n:'27 · Peralatan Listrik', ub:0, um:4 },
+].sort((a,b) => (b.ub+b.um)-(a.ub+a.um));
+
+const ubIndKab = [
+  { n:'Bandar Lampung', v:34 }, { n:'Lampung Selatan', v:30 },
+  { n:'Lampung Tengah', v:27 }, { n:'Lampung Timur', v:13 },
+  { n:'Tulang Bawang', v:10 }, { n:'Lampung Utara', v:7 },
+  { n:'Tanggamus', v:5 }, { n:'Mesuji', v:5 }, { n:'Way Kanan', v:5 },
+  { n:'TB Barat', v:3 }, { n:'Metro', v:2 }, { n:'Pesawaran', v:1 },
+].sort((a,b) => b.v-a.v);
+
+const umIndKab = [
+  { n:'Bandar Lampung', v:158 }, { n:'Lampung Selatan', v:101 },
+  { n:'Lampung Tengah', v:76 }, { n:'Lampung Timur', v:27 },
+  { n:'Lampung Utara', v:13 }, { n:'Tulang Bawang', v:9 },
+  { n:'Metro', v:8 }, { n:'Pesawaran', v:5 },
+  { n:'Way Kanan', v:4 }, { n:'TB Barat', v:3 },
+  { n:'Pringsewu', v:2 }, { n:'Tanggamus', v:2 }, { n:'Lampung Barat', v:1 },
+].sort((a,b) => b.v-a.v);
+
+/* ══════════════════════════
+   HELPERS
+══════════════════════════ */
+const fmt = n => n.toLocaleString('id-ID');
+
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+};
+
+const gridColor = 'rgba(0,0,0,0.06)';
+const tickColor = '#6C757D';
+
+function axisStyle() {
+  return {
+    grid: { color: gridColor },
+    ticks: { color: tickColor, font: { size: 11, family: 'Inter' } }
+  };
+}
+
+/* ══════════════════════════
+   TABS
+══════════════════════════ */
+function switchTab(group, panel, btn) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove('active'));
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`${group}-${panel}`).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════
+   TABLE
+══════════════════════════ */
+const tbody = document.getElementById('tabelBody');
+kabData.forEach(d => {
+  tbody.innerHTML += `<tr>
+    <td>${d.nama}</td>
+    <td>${fmt(d.ub)}</td>
+    <td>${fmt(d.um)}</td>
+    <td>${fmt(d.umk)}</td>
+    <td><strong>${fmt(d.total)}</strong></td>
+  </tr>`;
+});
+
+/* ══════════════════════════
+   HBARS
+══════════════════════════ */
+function makeHbars(containerId, data, maxVal, color) {
+  const el = document.getElementById(containerId);
+  data.forEach(d => {
+    const pct = Math.round(d.v / maxVal * 100);
+    el.innerHTML += `<div class="hbar-row">
+      <div class="hbar-label"><span>${d.n}</span><span style="color:var(--gray-900);font-weight:600;">${fmt(d.v)}</span></div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  });
+}
+
+makeHbars('ubKabBars', kabData.sort((a,b)=>b.ub-a.ub).map(d=>({n:d.nama,v:d.ub})), 682, '#FF6B35');
+makeHbars('umKabBars', kabData.sort((a,b)=>b.um-a.um).map(d=>({n:d.nama,v:d.um})), 4384, '#F4A261');
+makeHbars('ubIndKabBars', ubIndKab, 34, '#FF6B35');
+makeHbars('umIndKabBars', umIndKab, 158, '#F4A261');
+
+/* ══════════════════════════
+   CHART: STACKED
+══════════════════════════ */
+const sortedTotal = [...kabData].sort((a,b)=>b.total-a.total);
+new Chart(document.getElementById('chartStacked'), {
+  type: 'bar',
+  data: {
+    labels: sortedTotal.map(d=>d.nama),
+    datasets: [
+      { label:'UMK', data:sortedTotal.map(d=>d.umk), backgroundColor:'#E76F51', stack:'s' },
+      { label:'UM',  data:sortedTotal.map(d=>d.um),  backgroundColor:'#F4A261', stack:'s' },
+      { label:'UB',  data:sortedTotal.map(d=>d.ub),  backgroundColor:'#FF6B35', stack:'s' },
+    ]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    scales: {
+      x: { stacked:true, ...axisStyle(), ticks: { ...axisStyle().ticks, maxRotation:45 } },
+      y: { stacked:true, ...axisStyle(), ticks: { ...axisStyle().ticks, callback: v => (v/1000)+'rb' } }
+    }
+  }
+});
+
+/* ══════════════════════════
+   CHART: GROUPED UB UM
+══════════════════════════ */
+const sortedBL = [...kabData].sort((a,b)=>b.um-a.um);
+new Chart(document.getElementById('chartGrouped'), {
+  type: 'bar',
+  data: {
+    labels: sortedBL.map(d=>d.nama),
+    datasets: [
+      { label:'UB', data:sortedBL.map(d=>d.ub), backgroundColor:'#FF6B35' },
+      { label:'UM', data:sortedBL.map(d=>d.um), backgroundColor:'#F4A261' },
+    ]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    scales: {
+      x: axisStyle(),
+      y: { ...axisStyle(), ticks: { ...axisStyle().ticks, callback: v => v >= 1000 ? (v/1000).toFixed(0)+'rb' : v } }
+    }
+  }
+});
+
+/* ══════════════════════════
+   CHART: UB KBLI PIE
+══════════════════════════ */
+const ubPieLabels = ['Perbankan & Keuangan','Perdagangan Eceran','Perdagangan Besar','Industri Makanan','Pertanian','Lainnya'];
+const ubPieVals = [557, 138, 114, 98, 44, 578];
+const ubPieColors = ['#FF6B35','#FF8C61','#FFB399','#F4A261','#E76F51','#DEE2E6'];
+new Chart(document.getElementById('chartUBkbli'), {
+  type: 'doughnut',
+  data: {
+    labels: ubPieLabels,
+    datasets: [{ data: ubPieVals, backgroundColor: ubPieColors, borderWidth: 3, borderColor: '#FFFFFF' }]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    cutout: '65%',
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { color: tickColor, font: { size: 11, family: 'Inter' }, boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + ' usaha (' + Math.round(ctx.raw/1529*100) + '%)' } }
+    }
+  }
+});
+
+/* ══════════════════════════
+   CHART: UM KBLI PIE
+══════════════════════════ */
+const umPieLabels = ['Perdagangan Eceran','Perdagangan Besar','Perbankan','Kendaraan Bermotor','Industri Makanan','Lainnya'];
+const umPieVals = [1402, 909, 338, 258, 224, 5060];
+const umPieColors = ['#F4A261','#FFB399','#FF6B35','#E76F51','#FF8C61','#DEE2E6'];
+new Chart(document.getElementById('chartUMkbli'), {
+  type: 'doughnut',
+  data: {
+    labels: umPieLabels,
+    datasets: [{ data: umPieVals, backgroundColor: umPieColors, borderWidth: 3, borderColor: '#FFFFFF' }]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    cutout: '65%',
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { color: tickColor, font: { size: 11, family: 'Inter' }, boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + ' usaha (' + Math.round(ctx.raw/8191*100) + '%)' } }
+    }
+  }
+});
+
+/* ══════════════════════════
+   CHART: UB KBLI BAR
+══════════════════════════ */
+new Chart(document.getElementById('chartUBkbliBar'), {
+  type: 'bar',
+  data: {
+    labels: kbliUB.map(d=>d.n),
+    datasets: [{
+      label: 'Jumlah UB',
+      data: kbliUB.map(d=>d.v),
+      backgroundColor: kbliUB.map((d,i) => i===0 ? '#FF6B35' : i<3 ? '#FF8C61' : '#FFB399'),
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    indexAxis: 'y',
+    scales: {
+      x: axisStyle(),
+      y: { ...axisStyle(), ticks: { ...axisStyle().ticks, font: { size: 10 } } }
+    },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '  ' + ctx.raw + ' usaha' } } }
+  }
+});
+
+/* ══════════════════════════
+   CHART: UM KBLI BAR
+══════════════════════════ */
+new Chart(document.getElementById('chartUMkbliBar'), {
+  type: 'bar',
+  data: {
+    labels: kbliUM.map(d=>d.n),
+    datasets: [{
+      label: 'Jumlah UM',
+      data: kbliUM.map(d=>d.v),
+      backgroundColor: kbliUM.map((d,i) => i===0 ? '#F4A261' : i<3 ? '#FFB399' : '#FFDBC4'),
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    indexAxis: 'y',
+    scales: {
+      x: axisStyle(),
+      y: { ...axisStyle(), ticks: { ...axisStyle().ticks, font: { size: 10 } } }
+    },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '  ' + ctx.raw + ' usaha' } } }
+  }
+});
+
+/* ══════════════════════════
+   CHART: INDUSTRI
+══════════════════════════ */
+new Chart(document.getElementById('chartIndustri'), {
+  type: 'bar',
+  data: {
+    labels: industri.map(d=>d.n),
+    datasets: [
+      { label:'UB', data:industri.map(d=>d.ub), backgroundColor:'#FF6B35', borderWidth:0 },
+      { label:'UM', data:industri.map(d=>d.um), backgroundColor:'#F4A261', borderWidth:0 },
+    ]
+  },
+  options: {
+    ...CHART_DEFAULTS,
+    indexAxis: 'y',
+    scales: {
+      x: axisStyle(),
+      y: { ...axisStyle(), ticks: { ...axisStyle().ticks, font: { size: 10 } } }
+    },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.raw } } }
+  }
+});
+</script>
+</body>
+</html>

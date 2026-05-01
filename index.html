@@ -335,4 +335,57 @@
 
         // Toggle Pie Chart
         window.switchPieMode = function(mode) {
-            document.getElementById('btn-pie-ub').className = mode === 'UB' ? "px-5 py-1.5 rounded-lg text-sm font-bold bg-orange-500 text-white shadow" : "px-5 py-1.
+            document.getElementById('btn-pie-ub').className = mode === 'UB' ? "px-5 py-1.5 rounded-lg text-sm font-bold bg-orange-500 text-white shadow" : "px-5 py-1.5 rounded-lg text-sm font-bold text-slate-500 bg-transparent hover:text-slate-800";
+            document.getElementById('btn-pie-um').className = mode === 'UM' ? "px-5 py-1.5 rounded-lg text-sm font-bold bg-orange-500 text-white shadow" : "px-5 py-1.5 rounded-lg text-sm font-bold text-slate-500 bg-transparent hover:text-slate-800";
+            pieChart.data.labels = kbliData[mode].labels;
+            pieChart.data.datasets[0].data = kbliData[mode].data;
+            pieChart.data.datasets[0].backgroundColor = kbliData[mode].colors;
+            pieChart.update();
+        };
+
+        // Update Proportion Chart
+        function updatePropChart() {
+            const skala = document.getElementById('propSkalaFilter').value;
+            const wilayah = document.getElementById('propWilayahFilter').value;
+            
+            let sourceData = [];
+            if (wilayah === 'ALL') {
+                sourceData = regionData; 
+            } else if (wilayah === 'PROV') {
+                sourceData = [globalData]; 
+            } else {
+                sourceData = regionData.filter(d => d.id === wilayah);
+            }
+
+            const labels = sourceData.map(d => d.id);
+            const data = sourceData.map(d => {
+                const total = d.ub + d.um + d.umk;
+                if (skala === 'UB') return ((d.ub / total) * 100).toFixed(3);
+                if (skala === 'UM') return ((d.um / total) * 100).toFixed(3);
+                if (skala === 'UMK') return ((d.umk / total) * 100).toFixed(2);
+            });
+
+            let color, label;
+            if (skala === 'UB') { color = '#c2410c'; label = 'Rasio UB'; }
+            else if (skala === 'UM') { color = '#f97316'; label = 'Rasio UM'; }
+            else if (skala === 'UMK') { color = '#cbd5e1'; label = 'Rasio UMK'; }
+
+            propChart.data.labels = labels;
+            propChart.data.datasets[0].data = data;
+            propChart.data.datasets[0].backgroundColor = color;
+            propChart.data.datasets[0].label = label;
+            propChart.update();
+        }
+
+        document.getElementById('propSkalaFilter').addEventListener('change', updatePropChart);
+        document.getElementById('propWilayahFilter').addEventListener('change', updatePropChart);
+
+        // Run Init
+        window.onload = initCharts;
+
+    </script>
+</body>
+</html>
+
+
+```
